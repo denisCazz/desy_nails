@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   CalendarCheck,
   CalendarDays,
+  CreditCard,
   LayoutDashboard,
   ListOrdered,
   LogOut,
@@ -18,6 +19,7 @@ const links = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/prenotazioni", label: "Appuntamenti", icon: CalendarCheck },
   { href: "/admin/disponibilita", label: "Disponibilità", icon: Printer },
+  { href: "/admin/tessere", label: "Tessere", icon: CreditCard },
   { href: "/admin/ordini", label: "Ordini", icon: ListOrdered },
   { href: "/admin/servizi", label: "Servizi", icon: Scissors },
   { href: "/admin/prodotti", label: "Shop", icon: ShoppingBag },

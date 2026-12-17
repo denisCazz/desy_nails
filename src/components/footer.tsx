@@ -32,6 +32,7 @@ export async function Footer() {
             <Link href="/servizi">Servizi</Link>
             <Link href="/prenota">Prenota</Link>
             <Link href="/shop">Shop</Link>
+            <Link href="/tessera">Tessera fedeltà</Link>
             <Link href="/regolamento">Regolamento</Link>
             <Link href="/admin">Admin</Link>
           </div>

@@ -6,6 +6,7 @@ import { isSlotFree } from "@/lib/availability";
 import { getDb } from "@/lib/db";
 import { bookings } from "@/lib/db/schema";
 import { sendBookingUpdateEmail } from "@/lib/email";
+import { awardBookingStamp, refreshCardForBooking, revokeBookingStamp } from "@/lib/loyalty";
 import { fromRomeLocal } from "@/lib/time";
 import { normalizePhone } from "@/lib/validation";
 
@@ -83,6 +84,21 @@ export async function PATCH(
   }
   const [booking] = await db.select().from(bookings).where(eq(bookings.id, id));
 
+  // Tessera fedeltà: timbro quando l'appuntamento è completato, tessera aggiornata sempre.
+  try {
+    if (booking.status === "completed" && current.status !== "completed") {
+      await awardBookingStamp(booking);
+    } else if (current.status === "completed" && booking.status !== "completed") {
+      await revokeBookingStamp(booking.id);
+    }
+    await refreshCardForBooking(booking);
+    if (current.email !== booking.email || current.phone !== booking.phone) {
+      await refreshCardForBooking(current);
+    }
+  } catch (error) {
+    console.error("[wallet] aggiornamento tessera fallito", error);
+  }
+
   let notified = false;
   if (data.notify && booking.email) {
     const result = await sendBookingUpdateEmail(booking).catch((error) => {
@@ -102,6 +118,9 @@ export async function DELETE(
   const denied = await unauthorizedIfGuest();
   if (denied) return denied;
   const { id } = await context.params;
-  await getDb().delete(bookings).where(eq(bookings.id, id));
+  const db = getDb();
+  const [current] = await db.select().from(bookings).where(eq(bookings.id, id));
+  await db.delete(bookings).where(eq(bookings.id, id));
+  if (current) refreshCardForBooking(current).catch((error) => console.error("[wallet]", error));
   return NextResponse.json({ ok: true });
 }

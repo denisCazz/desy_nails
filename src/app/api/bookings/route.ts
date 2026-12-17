@@ -16,6 +16,7 @@ import { pushBookingToCalDav } from "@/lib/caldav";
 import { getDb } from "@/lib/db";
 import { bookings, services, type BookingExtra } from "@/lib/db/schema";
 import { sendBookingEmails } from "@/lib/email";
+import { refreshCardForBooking } from "@/lib/loyalty";
 import { slugId } from "@/lib/format";
 import { getStudioConfig } from "@/lib/settings";
 import { addMinutes, fromRomeLocal } from "@/lib/time";
@@ -205,6 +206,7 @@ export async function POST(request: Request) {
   }).catch((error) => console.error("[email] invio prenotazione fallito", error));
 
   pushBookingToCalDav(id).catch((error) => console.error(error));
+  refreshCardForBooking({ email: data.email, phone }).catch((error) => console.error("[wallet]", error));
 
   return NextResponse.json({ ok: true, id });
 }

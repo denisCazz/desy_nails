@@ -240,3 +240,40 @@ export async function sendBookingUpdateEmail(booking: {
   if (error) console.error(error.message);
   return { sent: !error };
 }
+
+/** Link per (ri)scaricare la tessera fedeltà nel Wallet. */
+export async function sendLoyaltyCardEmail(card: {
+  id: string;
+  firstName: string;
+  email: string;
+  downloadUrl: string;
+  existing: boolean;
+}) {
+  const resend = getResend();
+  if (!resend) {
+    console.info("[email] RESEND_API_KEY assente, link tessera non inviato", card.id);
+    return { sent: false };
+  }
+  const body = wrap(
+    card.existing ? "La tua tessera fedeltà" : "Benvenuta nella tessera fedeltà",
+    `<p>Ciao ${esc(card.firstName)}, ${
+      card.existing
+        ? "hai chiesto di nuovo la tua tessera fedeltà. Eccola qui, con i timbri che hai già raccolto."
+        : "ecco la tua tessera fedeltà Desy Nails. Ogni appuntamento completato vale un timbro."
+    }</p>
+     <p>Apri questo link dal tuo iPhone per aggiungerla ad Apple Wallet:</p>
+     <p style="margin:24px 0;"><a href="${card.downloadUrl}" style="display:inline-block;background:#000;color:#fff;text-decoration:none;padding:12px 22px;border-radius:12px;font-family:Helvetica,Arial,sans-serif;">Aggiungi a Apple Wallet</a></p>
+     <p style="font-size:13px;color:#7a5d61;">Dal Wallet ti ricorderò i tuoi appuntamenti. Se non hai richiesto tu la tessera, ignora questa email.</p>`,
+  );
+  const { error } = await resend.emails.send(
+    {
+      from,
+      to: [card.email],
+      subject: "Desy Nails — la tua tessera fedeltà",
+      html: body,
+    },
+    { idempotencyKey: `loyalty-card/${card.id}/${card.existing ? Date.now() : "new"}` },
+  );
+  if (error) console.error(error.message);
+  return { sent: !error };
+}

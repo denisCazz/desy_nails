@@ -13,6 +13,14 @@ services:
       TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
       TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
       APP_URL: ${APP_URL:-http://localhost:3000}
+      APPLE_PASS_TYPE_ID: ${APPLE_PASS_TYPE_ID:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      APPLE_PASS_CERT: ${APPLE_PASS_CERT:-}
+      APPLE_PASS_KEY: ${APPLE_PASS_KEY:-}
+      APPLE_PASS_KEY_PASSPHRASE: ${APPLE_PASS_KEY_PASSPHRASE:-}
+      APPLE_WWDR_CERT: ${APPLE_WWDR_CERT:-}
+      STUDIO_LATITUDE: ${STUDIO_LATITUDE:-}
+      STUDIO_LONGITUDE: ${STUDIO_LONGITUDE:-}
     volumes:
       - product_uploads:/app/data/uploads
     restart: unless-stopped

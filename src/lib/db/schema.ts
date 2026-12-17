@@ -5,6 +5,8 @@ import {
   int,
   json,
   mysqlTable,
+  primaryKey,
+  uniqueIndex,
   text,
   varchar,
 } from "drizzle-orm/mysql-core";
@@ -132,6 +134,63 @@ export const settings = mysqlTable("settings", {
   value: text("value").notNull(),
 });
 
+export const loyaltyCards = mysqlTable(
+  "loyalty_cards",
+  {
+    id: varchar("id", { length: 64 }).primaryKey(),
+    firstName: varchar("first_name", { length: 120 }).notNull(),
+    lastName: varchar("last_name", { length: 120 }).notNull(),
+    email: varchar("email", { length: 255 }).notNull(),
+    phone: varchar("phone", { length: 64 }).notNull(),
+    stamps: int("stamps").notNull().default(0),
+    rewardsRedeemed: int("rewards_redeemed").notNull().default(0),
+    authToken: varchar("auth_token", { length: 64 }).notNull(),
+    reminderText: varchar("reminder_text", { length: 255 }).notNull().default(""),
+    reminderBookingId: varchar("reminder_booking_id", { length: 64 }),
+    nudgeText: varchar("nudge_text", { length: 255 }).notNull().default(""),
+    nudgeBookingId: varchar("nudge_booking_id", { length: 64 }),
+    ipHash: varchar("ip_hash", { length: 64 }),
+    createdAt: datetime("created_at", { mode: "date", fsp: 3 }).notNull().$defaultFn(() => new Date()),
+    updatedAt: datetime("updated_at", { mode: "date", fsp: 3 }).notNull().$defaultFn(() => new Date()),
+  },
+  (table) => [
+    uniqueIndex("uq_loyalty_email").on(table.email),
+    uniqueIndex("uq_loyalty_phone").on(table.phone),
+    index("idx_loyalty_updated").on(table.updatedAt),
+  ],
+);
+
+export const loyaltyStamps = mysqlTable(
+  "loyalty_stamps",
+  {
+    id: varchar("id", { length: 64 }).primaryKey(),
+    cardId: varchar("card_id", { length: 64 })
+      .notNull()
+      .references(() => loyaltyCards.id, { onDelete: "cascade" }),
+    delta: int("delta").notNull(),
+    reason: varchar("reason", { length: 32 }).notNull(),
+    bookingId: varchar("booking_id", { length: 64 }).unique("uq_loyalty_stamps_booking"),
+    createdAt: datetime("created_at", { mode: "date", fsp: 3 }).notNull().$defaultFn(() => new Date()),
+  },
+  (table) => [index("idx_loyalty_stamps_card").on(table.cardId, table.createdAt)],
+);
+
+export const walletRegistrations = mysqlTable(
+  "wallet_registrations",
+  {
+    deviceLibraryId: varchar("device_library_id", { length: 128 }).notNull(),
+    serial: varchar("serial", { length: 64 })
+      .notNull()
+      .references(() => loyaltyCards.id, { onDelete: "cascade" }),
+    pushToken: varchar("push_token", { length: 255 }).notNull(),
+    createdAt: datetime("created_at", { mode: "date", fsp: 3 }).notNull().$defaultFn(() => new Date()),
+  },
+  (table) => [
+    primaryKey({ columns: [table.deviceLibraryId, table.serial] }),
+    index("idx_wallet_reg_serial").on(table.serial),
+  ],
+);
+
 export type BookingExtra = {
   id: string;
   name: string;
@@ -145,3 +204,4 @@ export type Order = typeof orders.$inferSelect;
 export type OrderItem = typeof orderItems.$inferSelect;
 export type Booking = typeof bookings.$inferSelect;
 export type BlockedSlot = typeof blockedSlots.$inferSelect;
+export type LoyaltyCard = typeof loyaltyCards.$inferSelect;
