@@ -44,11 +44,12 @@ Non mettere mai `.p12`/`.pem` nel repository.
 
 ## 2. Database
 
-```bash
-npm run db:apply
-```
+Le tabelle (`sql/005_loyalty.sql`) si creano da sole al deploy: all'avvio il container
+applica i file di `sql/` non ancora eseguiti e li registra in `schema_migrations`.
+Nei log cercare `[migrazioni]`. In locale: `npm run db:apply`.
 
-applica `sql/005_loyalty.sql` (tabelle tessere, timbri, dispositivi).
+I file già applicati non vengono rieseguiti: per cambiare il database aggiungere un nuovo
+file numerato (es. `006_...sql`), scritto in modo che si possa rilanciare se si interrompe.
 
 ## Note
 

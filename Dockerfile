@@ -30,4 +30,6 @@ RUN mkdir -p /app/data/uploads && chown -R nextjs:nodejs /app/data
 
 USER nextjs
 EXPOSE 3000
-CMD ["node", "server.js"]
+# Prima le migrazioni SQL mancanti, poi il sito. Se falliscono l'errore finisce nei log
+# ("[migrazioni] ERRORE") ma il sito parte comunque, così le prenotazioni restano attive.
+CMD ["sh", "-c", "node scripts/apply-sql.mjs; exec node server.js"]
